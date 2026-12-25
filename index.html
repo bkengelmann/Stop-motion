@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nudge</title>
+<meta name="description" content="Stop motion made easy. Move it a little, take a frame, watch it come alive.">
+<meta name="theme-color" content="#1f3326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nudge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen">
+  <header class="home-top">
+    <h1 class="wordmark"><img src="icons/wordmark.png" alt="Nudge" width="800" height="184"></h1>
+    <p class="tagline">Move it a little. Take a frame.</p>
+  </header>
+  <button type="button" id="newBtn" class="clay big orange">+ New film</button>
+  <div id="films" class="films"></div>
+  <div id="emptyNote" class="empty" hidden>
+    <img src="icons/mascot.jpg" alt="" class="mascot">
+    <p><b>No films yet.</b></p>
+    <ol class="how">
+      <li>Prop your phone up so it can't move.</li>
+      <li>Nudge something a tiny bit.</li>
+      <li>Tap to take a frame. Repeat.</li>
+    </ol>
+  </div>
+  <footer class="home-foot">
+    <button type="button" id="remoteHelpBtn" class="link">Using a Bluetooth remote</button>
+    <span class="ver" id="ver"></span>
+  </footer>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section id="studio" class="screen" hidden>
+  <header class="studio-top">
+    <button type="button" id="backBtn" class="icon-btn" aria-label="Back to films"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="title-wrap">
+      <button type="button" id="filmName" class="film-name">Film</button>
+      <div id="counter" class="counter">0 frames</div>
+    </div>
+    <button type="button" id="settingsBtn" class="icon-btn" aria-label="Camera settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+  </header>
+
+  <div class="stage-area">
+    <div id="viewfinder" class="viewfinder" role="button" aria-label="Tap to take a frame">
+      <video id="cam" playsinline muted autoplay></video>
+      <img id="onion2" class="onion" alt="" hidden>
+      <img id="onion1" class="onion" alt="" hidden>
+      <div id="grid" class="grid-overlay" hidden></div>
+      <div id="flash" class="flash"></div>
+      <div id="camMsg" class="cam-msg" hidden></div>
+      <div id="timerBadge" class="timer-badge" hidden></div>
+      <div id="tapHint" class="tap-hint">Tap anywhere here to take a frame</div>
+    </div>
+  </div>
+
+  <div class="frame-tools" id="frameTools">
+    <button type="button" class="chip" id="moveLeftBtn" aria-label="Move frame left">&#8592; Move</button>
+    <button type="button" class="chip" id="dupBtn">Copy</button>
+    <button type="button" class="chip berry" id="delBtn">Delete</button>
+    <button type="button" class="chip" id="moveRightBtn" aria-label="Move frame right">Move &#8594;</button>
+  </div>
+  <div id="timeline" class="timeline" aria-label="Frames"></div>
+
+  <nav class="studio-bar">
+    <button type="button" id="playBtn" class="bar-btn"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span>Play</span></button>
+    <button type="button" id="timerBtn" class="bar-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
+    <button type="button" id="shutter" class="shutter" aria-label="Take a frame"><span class="shutter-ring"></span><span class="shutter-core"></span></button>
+    <button type="button" id="undoBtn" class="bar-btn"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 7"/></svg><span>Undo</span></button>
+    <button type="button" id="exportBtn" class="bar-btn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"/></svg><span>Video</span></button>
+  </nav>
+</section>
+
+<!-- ============ PLAYER ============ -->
+<section id="player" class="overlay" hidden>
+  <div class="player-stage"><img id="playImg" alt="Playback"></div>
+  <div class="player-info"><span id="playPos">1 / 1</span><span id="playLen"></span></div>
+  <div class="player-controls">
+    <label class="slider-row"><span>Speed</span><input type="range" id="fpsRange" min="5" max="24" step="1" value="12"><b id="fpsVal">12 fps</b></label>
+    <div class="row-btns">
+      <button type="button" id="pingBtn" class="chip toggle" aria-pressed="false">Back and forth</button>
+      <button type="button" id="pauseBtn" class="chip">Pause</button>
+      <button type="button" id="closePlayBtn" class="chip orange">Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHEETS ============ -->
+<div id="scrim" class="scrim" hidden></div>
+
+<div id="newSheet" class="sheet" hidden role="dialog" aria-labelledby="newTitle">
+  <h2 id="newTitle">New film</h2>
+  <label class="field"><span>Name</span><input type="text" id="newName" maxlength="40" autocomplete="off" placeholder="My film"></label>
+  <div class="field"><span>Shape</span>
+    <div class="seg" id="shapeSeg">
+      <button type="button" data-shape="4:3" class="on">4:3</button>
+      <button type="button" data-shape="16:9">16:9 wide</button>
+      <button type="button" data-shape="9:16">9:16 tall</button>
+      <button type="button" data-shape="1:1">Square</button>
+    </div>
+  </div>
+  <p class="hint">Tip: prop your phone up so it can't move. A still camera matters more than anything else.</p>
+  <div class="sheet-btns"><button type="button" class="chip" data-close>Cancel</button><button type="button" id="createBtn" class="clay orange">Start filming</button></div>
+</div>
+
+<div id="settingsSheet" class="sheet" hidden role="dialog" aria-labelledby="setTitle">
+  <h2 id="setTitle">Camera</h2>
+  <label class="slider-row"><span>Onion skin</span><input type="range" id="onionRange" min="0" max="90" step="5" value="40"><b id="onionVal">40%</b></label>
+  <div class="field"><span>Ghost frames</span>
+    <div class="seg" id="ghostSeg"><button type="button" data-ghost="1" class="on">Last one</button><button type="button" data-ghost="2">Last two</button></div>
+  </div>
+  <div class="field"><span>Camera</span>
+    <div class="seg" id="facingSeg"><button type="button" data-facing="environment" class="on">Back</button><button type="button" data-facing="user">Front</button></div>
+  </div>
+  <div class="toggles">
+    <button type="button" id="gridBtn" class="chip toggle" aria-pressed="false">Grid lines</button>
+    <button type="button" id="soundBtn" class="chip toggle" aria-pressed="true">Sounds</button>
+    <button type="button" id="lockBtn" class="chip toggle" aria-pressed="true">Lock focus and light</button>
+  </div>
+  <p class="hint" id="lockNote"></p>
+  <div class="sheet-btns"><button type="button" class="clay" data-close>Done</button></div>
+</div>
+
+<div id="timerSheet" class="sheet" hidden role="dialog" aria-labelledby="timerTitle">
+  <h2 id="timerTitle">Timer</h2>
+  <p class="hint">Takes a frame on its own every few seconds, so your hands are free to move things.</p>
+  <div class="seg" id="intervalSeg">
+    <button type="button" data-sec="1">1 s</button>
+    <button type="button" data-sec="2">2 s</button>
+    <button type="button" data-sec="3" class="on">3 s</button>
+    <button type="button" data-sec="5">5 s</button>
+    <button type="button" data-sec="10">10 s</button>
+  </div>
+  <p class="hint">Tap the big button any time to stop it.</p>
+  <div class="sheet-btns"><button type="button" class="chip" data-close>Cancel</button><button type="button" id="timerStartBtn" class="clay orange">Start timer</button></div>
+</div>
+
+<div id="exportSheet" class="sheet tall" hidden role="dialog" aria-labelledby="expTitle">
+  <h2 id="expTitle">Make the video</h2>
+  <div id="expForm">
+    <label class="slider-row"><span>Speed</span><input type="range" id="expFps" min="5" max="24" step="1" value="12"><b id="expFpsVal">12 fps</b></label>
+    <p class="hint" id="expLen"></p>
+    <div class="field"><span>Hold the last frame</span>
+      <div class="seg" id="holdSeg"><button type="button" data-hold="0">No</button><button type="button" data-hold="1" class="on">1 s</button><button type="button" data-hold="2">2 s</button></div>
+    </div>
+    <div class="toggles">
+      <button type="button" id="expPing" class="chip toggle" aria-pressed="false">Back and forth</button>
+      <button type="button" id="expSmooth" class="chip toggle" aria-pressed="true">Smooth out flicker</button>
+    </div>
+    <div class="toggles">
+      <button type="button" id="expTitle" class="chip toggle" aria-pressed="false">Title card at the start</button>
+    </div>
+    <div class="field"><span>Music</span>
+      <div class="seg" id="musicSeg">
+        <button type="button" data-music="none" class="on">None</button>
+        <button type="button" data-music="tiptoe">Tiptoe</button>
+        <button type="button" data-music="romp">Romp</button>
+        <button type="button" data-music="own">My song</button>
+      </div>
+      <div class="music-row">
+        <button type="button" id="hearBtn" class="chip" hidden>Listen</button>
+        <button type="button" id="musicBtn" class="chip" hidden>Pick a song</button>
+        <span id="musicName" class="music-name"></span>
+        <button type="button" id="musicClear" class="chip berry" hidden>Remove</button>
+      </div>
+      <label class="slider-row" id="musicVolRow" hidden><span>Volume</span><input type="range" id="musicVol" min="0" max="100" step="5" value="80"><b id="musicVolVal">80%</b></label>
+      <input type="file" id="musicFile" accept="audio/*" hidden>
+    </div>
+    <div class="sheet-btns"><button type="button" class="chip" data-close>Cancel</button><button type="button" id="makeBtn" class="clay orange">Make video</button></div>
+  </div>
+  <div id="expWork" hidden>
+    <canvas id="work" class="work-canvas"></canvas>
+    <p id="expStatus" class="status">Getting ready…</p>
+    <div class="bar"><div id="expBar"></div></div>
+    <p class="hint">Keep Nudge open while it records. It plays your film once to make the video.</p>
+    <div class="sheet-btns"><button type="button" id="expCancel" class="chip">Stop</button></div>
+  </div>
+  <div id="expDone" hidden>
+    <video id="expVideo" controls playsinline loop></video>
+    <p class="hint" id="expInfo"></p>
+    <div class="sheet-btns col">
+      <button type="button" id="shareBtn" class="clay orange">Save or share video</button>
+      <button type="button" id="zipBtn" class="chip">Save the frames as photos (.zip)</button>
+      <button type="button" class="chip" data-close>Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="renameSheet" class="sheet" hidden role="dialog" aria-labelledby="renTitle">
+  <h2 id="renTitle">Film</h2>
+  <label class="field"><span>Name</span><input type="text" id="renName" maxlength="40" autocomplete="off"></label>
+  <div class="sheet-btns">
+    <button type="button" id="deleteFilmBtn" class="chip berry">Delete film</button>
+    <button type="button" class="chip" data-close>Cancel</button>
+    <button type="button" id="renSave" class="clay orange">Save</button>
+  </div>
+</div>
+
+<div id="helpSheet" class="sheet tall" hidden role="dialog" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">Bluetooth remotes</h2>
+  <p>Pair the remote in your phone's Bluetooth settings, then open a film. Any button that types a key takes a frame: <b>Enter</b>, <b>Space</b>, <b>Page Down</b> or the <b>right arrow</b>. <b>Page Up</b>, <b>up</b> or <b>left arrow</b> plays your film.</p>
+  <p><b>On iPhone:</b> the cheap camera shutter remotes send "volume up", and Safari doesn't let any web page see the volume buttons. Many of those remotes have a second button marked <b>Android</b>; that one sends Enter, and that works here. A presentation clicker or page turner (the kind that pages through slides) works best.</p>
+  <p>If a key does nothing, tap the picture once so Nudge has the focus, then try again.</p>
+  <h3>Tips for good stop motion</h3>
+  <ul>
+    <li>Tape or prop the phone down. Any bump shows up as a jump.</li>
+    <li>Use a lamp, not window light. Daylight changes as clouds pass.</li>
+    <li>Small moves look smooth. Big moves look fast.</li>
+    <li>12 frames is about one second of film.</li>
+  </ul>
+  <div class="sheet-btns"><button type="button" class="clay" data-close>Got it</button></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

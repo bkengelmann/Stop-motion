@@ -1,0 +1,15 @@
+{
+  "name": "Nudge",
+  "short_name": "Nudge",
+  "description": "Stop motion made easy. Move it a little, take a frame, watch it come alive.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#26392d",
+  "theme_color": "#1f3326",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
