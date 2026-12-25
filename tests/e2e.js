@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const OUT = process.env.OUT || '/tmp/nudge-test'; fs.mkdirSync(OUT, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(ROOT, p);
@@ -32,7 +32,7 @@ const probe = f => JSON.parse(execSync(`ffprobe -v error -show_entries format=du
   const settle = async () => { await page.evaluate(() => Nudge.S.capQueue); await sleep(80); };
 
   check(await page.isVisible('#emptyNote'), 'home shows the empty how-to on first run');
-  check(await page.evaluate(() => document.querySelector('.wordmark img').naturalWidth > 0), 'clay wordmark image loads');
+  check(await page.evaluate(() => document.querySelector('.wordmark img').naturalWidth > 0), 'wordmark image loads');
   await page.screenshot({ path: OUT + '/1-home.png' });
 
   // new film

@@ -1,7 +1,7 @@
 /* Nudge: stop motion on your phone. Frames live in this phone's own storage (IndexedDB). */
 (() => {
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const $ = id => document.getElementById(id);
 const SHAPES = { '4:3': [4, 3], '16:9': [16, 9], '9:16': [9, 16], '1:1': [1, 1] };
 const LONG_SIDE = 1280;

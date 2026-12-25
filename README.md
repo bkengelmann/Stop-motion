@@ -21,6 +21,6 @@ Cheap camera shutter remotes send "volume up", and Safari doesn't let web pages 
 ## Files
 - `index.html`, `style.css`, `app.js`: the app (no build step, no libraries)
 - `sw.js`, `manifest.webmanifest`: offline use and home screen install
-- `icons/`: app icon, wordmark and mascot rendered in Blender
-- `tools/logo_scene.py`: the Blender scene (`python logo_scene.py icon|word out.png [samples]` with the `bpy` module)
+- `icons/`: app icon (film frame walker, `logo.svg`), wordmark (`wordmark.svg`) and their PNG sizes
+- `tools/logo-options/`: the three logo directions that were compared; `tools/logo_scene.py` and `tools/logo_mannequin.py` are the Blender scenes for the earlier clay and mannequin versions
 - `tests/e2e.js`: a full play-through in Chromium with a fake camera

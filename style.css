@@ -54,7 +54,7 @@ input[type=text] { -webkit-user-select: text; user-select: text; }
 #home { min-height: 100%; padding: calc(var(--safe-t) + 14px) 0 calc(var(--safe-b) + 20px); }
 .home-top { text-align: center; padding: 6px 16px 4px; }
 .wordmark { margin: 0; line-height: 0; }
-.wordmark img { width: min(88vw, 420px); height: auto; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.wordmark img { width: min(80vw, 360px); height: auto; margin-top: 18px; }
 .tagline { margin: 2px 0 16px; color: var(--cream-2); font-weight: 600; font-size: 16px; letter-spacing: .03em; }
 .films { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; padding: 0 20px; }
 .film {
